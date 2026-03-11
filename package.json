@@ -1,0 +1,13 @@
+{
+  "name": "proyecto-websockets-handlebars",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node src/app.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "express-handlebars": "^7.1.2",
+    "socket.io": "^4.6.1"
+  }
+}

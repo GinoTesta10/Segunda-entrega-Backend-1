@@ -1,0 +1,70 @@
+<h1>Productos en Tiempo Real</h1>
+
+<div class="formulario">
+    <h2>Agregar Producto</h2>
+    <form id="formProducto">
+        <input type="text" id="title" placeholder="Título" required>
+        <input type="text" id="description" placeholder="Descripción" required>
+        <input type="text" id="code" placeholder="Código" required>
+        <input type="number" id="price" placeholder="Precio" step="0.01" required>
+        <input type="number" id="stock" placeholder="Stock" required>
+        <input type="text" id="category" placeholder="Categoría" required>
+        <button type="submit" class="boton">Agregar Producto</button>
+    </form>
+</div>
+
+<div id="listaProductos" class="productos"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+
+// Enviar formulario
+document.getElementById('formProducto').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const producto = {
+        title: document.getElementById('title').value,
+        description: document.getElementById('description').value,
+        code: document.getElementById('code').value,
+        price: document.getElementById('price').value,
+        stock: document.getElementById('stock').value,
+        category: document.getElementById('category').value
+    };
+    
+    socket.emit('nuevoProducto', producto);
+    this.reset();
+});
+
+// Eliminar producto
+window.eliminar = function(id) {
+    if (confirm('¿Eliminar producto?')) {
+        socket.emit('eliminarProducto', id);
+    }
+};
+
+// Recibir y mostrar productos
+socket.on('productos', function(productos) {
+    const contenedor = document.getElementById('listaProductos');
+    
+    if (productos.length === 0) {
+        contenedor.innerHTML = '<p>No hay productos</p>';
+        return;
+    }
+    
+    let html = '';
+    productos.forEach(function(p) {
+        html += '<div class="producto">';
+        html += '<h3>' + p.title + '</h3>';
+        html += '<p>' + p.description + '</p>';
+        html += '<p><strong>Código:</strong> ' + p.code + '</p>';
+        html += '<p class="precio">$' + p.price + '</p>';
+        html += '<p><strong>Stock:</strong> ' + p.stock + '</p>';
+        html += '<p><strong>Categoría:</strong> ' + p.category + '</p>';
+        html += '<button class="boton-eliminar" onclick="eliminar(' + p.id + ')">Eliminar</button>';
+        html += '</div>';
+    });
+    
+    contenedor.innerHTML = html;
+});
+</script>
